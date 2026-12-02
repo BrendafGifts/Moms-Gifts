@@ -727,8 +727,17 @@
   
     .christmas-heart { display:inline-block; font-size:1.65em; line-height:1; vertical-align:middle; color:#ed5265; background:repeating-linear-gradient(135deg,#e84152 0 7px,#fff3df 7px 10px,#24965b 10px 17px,#fff3df 17px 20px); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 1px 2px #d8ac55); }
     [hidden]{display:none!important}
-    .workshop-tabs{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+    .workshop-tabs{display:flex;gap:10px;margin:0 0 18px;flex-wrap:nowrap;align-items:stretch}
     .workshop-tabs button{padding:11px 22px;border:1px solid #d9b66b;border-radius:12px;background:#fff8e8;color:#173b2d;font-weight:800;font-size:.95rem}
+    .workshop-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0}
+    #love-tab{padding-inline:16px}
+    #love-tab .christmas-heart{font-size:1.8em}
+    @media(max-width:560px){.workshop-tabs{gap:5px}.workshop-tabs button{padding:9px 7px;font-size:clamp(.65rem,2.8vw,.85rem)}#love-tab{padding-inline:8px}}
+    #love-view{text-align:center;padding:48px 16px;background:radial-gradient(ellipse at center,#fffdf5,#f8e7ce);border:2px solid #d9b66b;border-radius:20px;box-shadow:var(--shadow)}
+    #love-view .love-heart{font-size:90px;line-height:1.2;animation:love-beat 1.6s ease-in-out infinite}
+    #love-view h2{font:700 clamp(2rem,6vw,3.5rem) Georgia,serif;color:#a81930;margin:12px 0}
+    #love-view .love-stars{color:#95600c;letter-spacing:.5em;font-size:1.2rem}
+    @keyframes love-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
     .workshop-tabs button[aria-pressed="true"]{background:#a81930;color:white;box-shadow:0 3px 12px #0003}
     .workshop-notes{background:#fff8e8}.workshop-notes textarea{display:block;width:100%;min-height:340px;resize:vertical;margin:10px 0;padding:16px;border:1px solid #d9b66b;border-radius:12px;background:#fffdf5;color:#173b2d;font:inherit;line-height:1.7}.workshop-notes p{font-size:.82rem;color:#52675b}
   
@@ -768,6 +777,41 @@
 .gift-notes{font-size:.72rem;font-style:italic;margin:5px 0 0 16px;padding:3px 7px;background:transparent;border-left:2px solid var(--border);color:var(--muted)}
 
 
+
+.kpi-card[data-stage]{cursor:pointer;touch-action:manipulation}
+.kpi-card[data-stage][aria-pressed="true"]{outline:3px solid #e8c579;outline-offset:3px;box-shadow:0 0 0 2px #176044,0 8px 24px #061f1966}
+.kpi-card[data-stage]:focus-visible{outline:3px solid #79c9ff;outline-offset:4px}
+
+    /* Compact, screenshot-friendly gift export */
+    #pdf-view{background:#fff;color:#222;border:1px solid #ddd;border-radius:12px;padding:12px 16px;max-width:800px;margin:0 auto;}
+    .pdf-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+    .pdf-tools h2{font-size:1.05rem;margin:0;}
+    .pdf-count{font-size:13px;font-weight:700;margin:0 0 8px;color:#222;}
+    #pdf-print{background:#176044;color:#fff;border:0;border-radius:7px;padding:8px 12px;font-weight:700;}
+    .pdf-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.2;color:#222;}
+    .pdf-table th,.pdf-table td{text-align:left;padding:3px 7px;border:1px solid #d4d4d4;overflow-wrap:anywhere;vertical-align:top;}
+    .pdf-table thead th{background:#e8eee9;font-weight:800;}
+    .pdf-table th:first-child{width:30%;}
+    .pdf-table tr.group-start td{border-top:2px solid #888;}
+    .pdf-table td:first-child{font-weight:700;}
+    @media(max-width:560px){#pdf-view{padding:8px}.pdf-table{font-size:11px}.pdf-table th,.pdf-table td{padding:2px 5px}}
+    @media print{
+      @page{margin:10mm;}
+      body.pdf-mode{background:#fff!important;padding:0!important;min-height:0;}
+      body.pdf-mode .snow-layer,body.pdf-mode #snow-toggle,body.pdf-mode .app > :not(#pdf-view){display:none!important;}
+      body.pdf-mode .app{max-width:none;margin:0;}
+      body.pdf-mode #pdf-view{display:block!important;border:0;border-radius:0;box-shadow:none;max-width:none;padding:0;margin:0;}
+      body.pdf-mode #pdf-print{display:none;}
+      body.pdf-mode .pdf-tools{display:block;}
+      body.pdf-mode .pdf-table{font-size:10pt;line-height:1.15;}
+      body.pdf-mode .pdf-table th,body.pdf-mode .pdf-table td{padding:2px 5px;}
+      body.pdf-mode .pdf-table thead{display:table-header-group;}
+      body.pdf-mode .pdf-table tr{break-inside:avoid;}
+    }
+
+  
+    .step-pill.current.stage-ideas,.status-dropdown.status-ideas{background:#f1f5f9;color:#475569;border-color:#94a3b8}
+    .gift-card.gift-stage-ideas{border-left-color:#64748b}
 </style>
 </head>
 <body>
@@ -883,11 +927,13 @@
     <nav class="workshop-tabs" aria-label="Workshop views">
       <button type="button" id="gifts-tab" aria-pressed="true">🎁 Gift Tracker</button>
       <button type="button" id="notes-tab" aria-pressed="false">📝 Notes</button>
+      <button type="button" id="pdf-tab" aria-pressed="false">📄 Export PDF</button>
+      <button type="button" id="love-tab" aria-pressed="false" aria-label="Christmas heart"><span class="christmas-heart" aria-hidden="true">♥</span></button>
     </nav>
     <section id="tracker-view">
     <section class="holiday-progress" aria-label="Christmas gift wrapping progress"><div class="holiday-progress-head"><span>🎁 Ready for Christmas</span><span id="holiday-progress-label">0 of 0 wrapped · 0%</span></div><div class="holiday-meter" role="progressbar" aria-label="Gifts wrapped" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="holiday-progress-fill"></span></div></section>
     <section class="kpi-grid" aria-label="Dashboard summary">
-      <div class="kpi-card">
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="not-purchased" title="Filter gifts by this stage; click again to show all stages">
         <div class="kpi-top">
           <span>Not Purchased Yet</span>
           <span class="kpi-pill-icon" style="background:var(--gold-soft);color:var(--gold)">
@@ -898,7 +944,7 @@
 
       </div>
 
-      <div class="kpi-card">
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="purchased" title="Filter gifts by this stage; click again to show all stages">
         <div class="kpi-top">
           <span>Purchased</span>
           <span class="kpi-pill-icon" style="background:var(--sky-soft);color:var(--sky)">
@@ -909,7 +955,7 @@
 
       </div>
 
-      <div class="kpi-card">
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="delivered" title="Filter gifts by this stage; click again to show all stages">
         <div class="kpi-top">
           <span>Delivered</span>
           <span class="kpi-pill-icon" style="background:var(--pine-soft);color:var(--pine)">
@@ -920,7 +966,7 @@
 
       </div>
 
-      <div class="kpi-card">
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="wrapped" title="Filter gifts by this stage; click again to show all stages">
         <div class="kpi-top">
           <span>Wrapped</span>
           <span class="kpi-pill-icon" style="background:var(--plum-soft);color:var(--plum)">
@@ -1005,6 +1051,7 @@
           <div class="field">
             <label for="gift-status">Stage</label>
             <select id="gift-status">
+              <option value="ideas">Ideas</option>
               <option value="not-purchased">Not Purchased Yet</option>
               <option value="purchased" selected>Purchased</option>
 
@@ -1042,7 +1089,8 @@
           </select>
           <select id="filter-stage" aria-label="Filter by status">
             <option value="all">All Stages</option>
-            <option value="not-purchased">Not Purchased Yet</option>
+            <option value="ideas">Ideas</option>
+              <option value="not-purchased">Not Purchased Yet</option>
             <option value="purchased">Purchased</option>
 
             <option value="delivered">Delivered</option>
@@ -1071,6 +1119,17 @@
       <label for="workshop-notes">Ideas, reminders, shopping lists or anything else</label>
       <textarea id="workshop-notes" placeholder="Write anything here..."></textarea>
       <p id="notes-saved" role="status">Notes save automatically on this device.</p>
+    </section>
+    <section id="pdf-view" hidden aria-label="Condensed gift list">
+      <div class="pdf-tools"><h2>Christmas Gift List</h2><button type="button" id="pdf-print">Print / Save as PDF</button></div>
+      <p class="pdf-count" id="pdf-count" aria-live="polite">Total Gifts: 0</p>
+      <table class="pdf-table"><thead><tr><th scope="col">Person</th><th scope="col">Gift Name</th></tr></thead><tbody id="pdf-gift-rows"></tbody></table>
+    </section>
+    <section id="love-view" hidden aria-label="Christmas surprise">
+      <div class="love-stars" aria-hidden="true">✦ ❄ ✦</div>
+      <div class="christmas-heart love-heart" aria-hidden="true">♥</div>
+      <h2>I love you!</h2>
+      <div class="love-stars" aria-hidden="true">✦ 🎄 ✦</div>
     </section>
     <footer class="holiday-footer">Hope this helps Egg! <span class="christmas-heart" role="img" aria-label="Christmas heart">♥</span></footer>
   </div>
@@ -1103,6 +1162,7 @@
     // 3: delivered (requires shipped & purchased)
     // 4: wrapped (requires delivered, shipped & purchased)
     const STAGES = [
+      { key: "ideas", label: "Ideas", icon: "i-sparkles", order: -1 },
       { key: "not-purchased", label: "Not Purchased Yet", icon: "i-clock", order: 0 },
       { key: "purchased", label: "Purchased", icon: "i-bag", order: 1 },
 
@@ -1144,14 +1204,41 @@
       localStorage.setItem(NOTES_KEY, workshopNotes.value);
       document.getElementById("notes-saved").textContent = "✓ Notes saved automatically.";
     });
-    function showNotes(show) {
-      document.getElementById("tracker-view").hidden = show;
-      document.getElementById("notes-view").hidden = !show;
-      document.getElementById("gifts-tab").setAttribute("aria-pressed", String(!show));
-      document.getElementById("notes-tab").setAttribute("aria-pressed", String(show));
+    function showWorkshopView(view) {
+      document.getElementById("tracker-view").hidden = view !== "gifts";
+      document.getElementById("notes-view").hidden = view !== "notes";
+      document.getElementById("pdf-view").hidden = view !== "pdf";
+      document.getElementById("love-view").hidden = view !== "love";
+      ["gifts", "notes", "pdf", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
+      document.body.classList.toggle("pdf-mode", view === "pdf");
+      if (view === "pdf") renderPDFList();
+    }
+    function showNotes(show) { showWorkshopView(show ? "notes" : "gifts"); }
+    function renderPDFList() {
+      const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "d"];
+      const rank = g => { const i = peopleOrder.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? peopleOrder.length : i; };
+      const name = g => g.giver === "Other" && g.otherName ? g.otherName : g.giver;
+      // Export every gift, including Ideas, independently of the active filters.
+      const rows = [...gifts].sort((a,b) => rank(a)-rank(b) || recipientKey(a).localeCompare(recipientKey(b)) || getStageInfo(a.status).order-getStageInfo(b.status).order || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1));
+      document.getElementById("pdf-count").textContent = `Total Gifts: ${rows.length}`;
+      const tbody = document.getElementById("pdf-gift-rows");
+      tbody.replaceChildren();
+      let previous = null;
+      for (const gift of rows) {
+        const key = recipientKey(gift);
+        const row = tbody.insertRow();
+        if (key !== previous) row.classList.add("group-start");
+        row.insertCell().textContent = name(gift) || "";
+        row.insertCell().textContent = gift.name || "";
+        previous = key;
+      }
+      if (!rows.length) { const cell = tbody.insertRow().insertCell(); cell.colSpan = 2; cell.textContent = "No gifts added yet."; }
     }
     document.getElementById("gifts-tab").addEventListener("click", () => showNotes(false));
     document.getElementById("notes-tab").addEventListener("click", () => showNotes(true));
+    document.getElementById("pdf-tab").addEventListener("click", () => showWorkshopView("pdf"));
+    document.getElementById("love-tab").addEventListener("click", () => showWorkshopView("love"));
+    document.getElementById("pdf-print").addEventListener("click", () => { renderPDFList(); window.print(); });
     const searchEl = document.getElementById("search-input");
     const filterPersonEl = document.getElementById("filter-person");
     const filterSourceEl = document.getElementById("filter-source");
@@ -1160,7 +1247,8 @@
     const feedEl = document.getElementById("gift-feed");
 
     function getStageInfo(status) {
-      return STAGES.find(s => s.key === (status === "shipped" ? "purchased" : status)) || STAGES[0];
+      const key = String(status || "").trim().toLowerCase();
+      return STAGES.find(s => s.key === (key === "shipped" ? "purchased" : key === "idea" ? "ideas" : key)) || STAGES.find(s => s.key === "not-purchased");
     }
 
     function normalizeStatus(status) {
@@ -1267,7 +1355,7 @@
     }
 
     function updateRecipientChart() {
-      const chartStages = STAGES;
+      const chartStages = STAGES.filter(stage => stage.key !== "ideas");
       const recipients = ["Mom", "Grammy", "Matthew"];
       const rows = recipients.map(person => ({person, counts: chartStages.map(stage => gifts.filter(g => String(g.giver || "").trim().toLowerCase() === person.toLowerCase() && normalizeStatus(g.status) === stage.key).length)}));
       const max = Math.max(1, ...rows.map(row => row.counts.reduce((a,b) => a+b,0)));
@@ -1281,8 +1369,12 @@
     }
 
     function render() {
+      if (!document.getElementById("pdf-view").hidden) renderPDFList();
       updateKPIs();
       updateRecipientChart();
+      document.querySelectorAll('.kpi-card[data-stage]').forEach(card => {
+        card.setAttribute('aria-pressed', String(card.dataset.stage === filterStageEl.value));
+      });
 
       const q = searchEl.value.trim().toLowerCase();
       const personFilter = filterPersonEl.value;
@@ -1307,7 +1399,7 @@
         const matchesPerson = personFilter === "all" || g.giver.trim() === personFilter;
         const matchesSource = srcFilter === "all" || g.source === srcFilter;
 
-        let matchesStage = true;
+        let matchesStage = stageFilter !== "all" || g.status !== "ideas";
         if (stageFilter === "not-purchased") {
           matchesStage = currentOrder === 0;
         } else if (requiredOrder !== null) {
@@ -1512,6 +1604,19 @@
     filterPersonEl.addEventListener("change", render);
     filterSourceEl.addEventListener("change", render);
     filterStageEl.addEventListener("change", render);
+    document.querySelectorAll('.kpi-card[data-stage]').forEach(card => {
+      const toggleStage = () => {
+        filterStageEl.value = filterStageEl.value === card.dataset.stage ? 'all' : card.dataset.stage;
+        render();
+      };
+      card.addEventListener('click', toggleStage);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleStage();
+        }
+      });
+    });
     filterDestinationEl.addEventListener("change", render);
 
     document.getElementById("export-btn").addEventListener("click", () => {
