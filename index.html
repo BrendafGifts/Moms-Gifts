@@ -739,7 +739,7 @@
     #love-view .love-stars{color:#95600c;letter-spacing:.5em;font-size:1.2rem}
     @keyframes love-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
     .workshop-tabs button[aria-pressed="true"]{background:#a81930;color:white;box-shadow:0 3px 12px #0003}
-    .workshop-notes{background:#fff8e8}.workshop-notes textarea{display:block;width:100%;min-height:340px;resize:vertical;margin:10px 0;padding:16px;border:1px solid #d9b66b;border-radius:12px;background:#fffdf5;color:#173b2d;font:inherit;line-height:1.7}.workshop-notes p{font-size:.82rem;color:#52675b}
+    .workshop-notes{background:#fff8e8}.workshop-notes textarea{display:block;width:100%;min-height:clamp(520px,70vh,900px);resize:vertical;margin:10px 0;padding:16px;border:1px solid #d9b66b;border-radius:12px;background:#fffdf5;color:#173b2d;font:inherit;line-height:1.7}.workshop-notes p{font-size:.82rem;color:#52675b}
   
     /* Larger KPI icons anchored to the bottom-right corner */
     .kpi-card { min-height: 132px; padding: 16px 82px 16px 16px; }
@@ -812,7 +812,18 @@
   
     .step-pill.current.stage-ideas,.status-dropdown.status-ideas{background:#f1f5f9;color:#475569;border-color:#94a3b8}
     .gift-card.gift-stage-ideas{border-left-color:#64748b}
-</style>
+
+/* Purchased and not-purchased stage palette */
+.chart-not-purchased{--stage-color:#f5c542}.chart-purchased{--stage-color:#c52338}
+.recipient-segment.chart-not-purchased{color:#382619}.recipient-segment.chart-purchased{color:#fff}
+.step-pill.current.stage-not-purchased,.status-dropdown.status-not-purchased{background:#fff0a8;color:#765000;border-color:#e2b228}
+.step-pill.current.stage-purchased,.status-dropdown.status-purchased{background:#c52338;color:#fff;border-color:#a81930}
+.gift-card.gift-stage-not-purchased{border-left-color:#f5c542}.gift-card.gift-stage-purchased{border-left-color:#c52338}
+.kpi-card:nth-child(1){border-top-color:#f5c542}.kpi-card:nth-child(2){border-top-color:#c52338}
+.kpi-card:nth-child(1) .kpi-pill-icon{color:#795500!important;background:#fff3bc!important}
+.kpi-card:nth-child(2) .kpi-pill-icon{color:#a81930!important;background:#fce5e8!important}
+    .filter-bar { scroll-margin-top: 16px; }
+  </style>
 </head>
 <body>
   <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
@@ -944,7 +955,7 @@
 
       </div>
 
-      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="purchased" title="Filter gifts by this stage; click again to show all stages">
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="all-purchased" title="Show purchased, delivered and wrapped gifts; click again to clear">
         <div class="kpi-top">
           <span>Purchased</span>
           <span class="kpi-pill-icon" style="background:var(--sky-soft);color:var(--sky)">
@@ -984,7 +995,6 @@
 
       <div class="chart-legend" id="recipient-legend"></div>
       <div id="recipient-bars"></div>
-      <div class="recipient-axis"><span>0</span><span id="recipient-axis-max">1 gift</span></div>
     </section>
     <main class="workspace">
       <aside class="panel">
@@ -1003,7 +1013,7 @@
               <option value="Matthew">Matthew</option>
               <option value="Other">Other</option>
               <option value="Meg">Meg</option>
-              <option value="D">D</option>
+              <option value="Dar">Dar</option>
             </select>
           </div>
 
@@ -1088,7 +1098,8 @@
             <option value="all">All People</option>
           </select>
           <select id="filter-stage" aria-label="Filter by status">
-            <option value="all">All Stages</option>
+            <option value="all" selected>All Stages</option>
+            <option value="all-purchased">All Purchased Gifts</option>
             <option value="ideas">Ideas</option>
               <option value="not-purchased">Not Purchased Yet</option>
             <option value="purchased">Purchased</option>
@@ -1170,7 +1181,7 @@
       { key: "wrapped", label: "Wrapped", icon: "i-sparkles", order: 3 }
     ];
 
-    let gifts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(g => ({ ...g, giver: g.giver === "M" ? "Meg" : g.giver, status: normalizeStatus(g.status), destination: g.destination || "Our House" }));
+    let gifts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(g => ({ ...g, giver: g.giver === "M" ? "Meg" : g.giver === "D" ? "Dar" : g.giver, status: normalizeStatus(g.status), destination: g.destination || "Our House" }));
 
     const form = document.getElementById("gift-form");
     const nameEl = document.getElementById("gift-name");
@@ -1187,7 +1198,7 @@
       document.getElementById("other-field").hidden = !showOther;
       otherEl.disabled = !showOther;
       otherEl.required = showOther;
-      const showFrom = ["Meg", "D"].includes(giverEl.value);
+      const showFrom = ["Meg", "Dar"].includes(giverEl.value);
       const showStore = document.querySelector('input[name="source"]:checked')?.value === "store";
       document.getElementById("from-field").hidden = !showFrom;
       document.getElementById("store-field").hidden = !showStore;
@@ -1215,7 +1226,7 @@
     }
     function showNotes(show) { showWorkshopView(show ? "notes" : "gifts"); }
     function renderPDFList() {
-      const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "d"];
+      const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "dar"];
       const rank = g => { const i = peopleOrder.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? peopleOrder.length : i; };
       const name = g => g.giver === "Other" && g.otherName ? g.otherName : g.giver;
       // Export every gift, including Ideas, independently of the active filters.
@@ -1257,7 +1268,7 @@
 
     function syncPersonFilter() {
       const prev = filterPersonEl.value;
-      const people = ["Mom", "Grammy", "Matthew", "Meg", "D", "Other", ...new Set(gifts.map(g => g.giver.trim()).filter(g => g && !["Mom", "Grammy", "Matthew", "Meg", "D", "Other"].includes(g)))];
+      const people = ["Mom", "Grammy", "Matthew", "Meg", "Dar", "Other", ...new Set(gifts.map(g => g.giver.trim()).filter(g => g && !["Mom", "Grammy", "Matthew", "Meg", "Dar", "Other"].includes(g)))];
 
       filterPersonEl.innerHTML =
         `<option value="all">All People</option>` +
@@ -1338,7 +1349,6 @@
       const purchasedGifts = gifts.filter(g => getStageInfo(g.status).order > 0);
       const purchased = purchasedGifts.length;
       const notPurchased = gifts.filter(g => g.status === "not-purchased").length;
-      const purchasedOnly = gifts.filter(g => g.status === "purchased").length;
       const delivered = gifts.filter(g => g.status === "delivered").length;
       const wrapped = gifts.filter(g => g.status === "wrapped").length;
 
@@ -1347,7 +1357,7 @@
       document.getElementById("holiday-progress-label").textContent = `${wrappedForChristmas} of ${purchased} wrapped · ${percent}%`;
       document.getElementById("holiday-progress-fill").style.width = `${percent}%`;
       document.querySelector(".holiday-meter").setAttribute("aria-valuenow", percent);
-      document.getElementById("kpi-purchased").textContent = purchasedOnly;
+      document.getElementById("kpi-purchased").textContent = purchased;
 
       document.getElementById("kpi-not-purchased").textContent = notPurchased;
       document.getElementById("kpi-delivered").textContent = delivered;
@@ -1363,9 +1373,8 @@
       document.getElementById("recipient-bars").innerHTML = rows.map(row => {
         const total = row.counts.reduce((a,b) => a+b,0);
         const description = chartStages.map((stage,i) => `${stage.label}: ${row.counts[i]}`).join(", ");
-        return `<div class="recipient-row"><span>${row.person}</span><div class="recipient-track" role="img" aria-label="${row.person}: ${description}">${row.counts.map((n,i) => n ? `<div class="recipient-segment chart-${chartStages[i].key}" style="width:${n/max*100}%" title="${chartStages[i].label}: ${n}">${n}</div>` : "").join("")}</div><span class="recipient-total">${total}</span></div>`;
+        return `<div class="recipient-row"><span>${row.person}</span><div class="recipient-track" role="img" aria-label="${row.person}: ${description}">${row.counts.map((n,i) => n ? `<div class="recipient-segment chart-${chartStages[i].key}" style="width:${n/max*100}%" title="${chartStages[i].label}: ${n}"></div>` : "").join("")}</div><span class="recipient-total">${total}</span></div>`;
       }).join("");
-      document.getElementById("recipient-axis-max").textContent = `${max} ${max === 1 ? "gift" : "gifts"}`;
     }
 
     function render() {
@@ -1400,7 +1409,9 @@
         const matchesSource = srcFilter === "all" || g.source === srcFilter;
 
         let matchesStage = stageFilter !== "all" || g.status !== "ideas";
-        if (stageFilter === "not-purchased") {
+        if (stageFilter === "all-purchased") {
+          matchesStage = currentOrder > 0;
+        } else if (stageFilter === "not-purchased") {
           matchesStage = currentOrder === 0;
         } else if (requiredOrder !== null) {
           matchesStage = currentOrder === requiredOrder;
@@ -1411,7 +1422,7 @@
       }).sort((a, b) => {
         const stageDiff = getStageInfo(a.status).order - getStageInfo(b.status).order;
         if (stageDiff !== 0) return stageDiff;
-        const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "d"];
+        const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "dar"];
         const rank = person => {
           const index = peopleOrder.indexOf(String(person || "").trim().toLowerCase());
           return index === -1 ? peopleOrder.length : index;
@@ -1555,7 +1566,7 @@
         giver: giverEl.value.trim(),
         otherName: giverEl.value === "Other" ? otherEl.value.trim() : "",
         source: chosenSource,
-        from: ["Meg", "D"].includes(giverEl.value) ? fromEl.value.trim() : "",
+        from: ["Meg", "Dar"].includes(giverEl.value) ? fromEl.value.trim() : "",
         storeName: chosenSource === "store" ? storeEl.value.trim() : "",
         status: normalizeStatus(statusEl.value),
         destination: destinationEl.value.trim(),
@@ -1608,6 +1619,7 @@
       const toggleStage = () => {
         filterStageEl.value = filterStageEl.value === card.dataset.stage ? 'all' : card.dataset.stage;
         render();
+        document.querySelector('.filter-bar').scrollIntoView({block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
       };
       card.addEventListener('click', toggleStage);
       card.addEventListener('keydown', event => {
@@ -1643,7 +1655,7 @@
             resetEntry();
             gifts = importedGifts.map(item => ({
               ...item,
-              giver: item.giver === "M" ? "Meg" : item.giver,
+              giver: item.giver === "M" ? "Meg" : item.giver === "D" ? "Dar" : item.giver,
               status: normalizeStatus(item.status),
               destination: item.destination || "Our House"
             }));
