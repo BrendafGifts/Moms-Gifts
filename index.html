@@ -823,6 +823,16 @@
 .kpi-card:nth-child(1) .kpi-pill-icon{color:#795500!important;background:#fff3bc!important}
 .kpi-card:nth-child(2) .kpi-pill-icon{color:#a81930!important;background:#fce5e8!important}
     .filter-bar { scroll-margin-top: 16px; }
+    .notes-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .notes-columns>div{min-width:0}
+    .workshop-notes textarea{margin:0 0 12px}
+    @media(max-width:700px){.notes-columns{grid-template-columns:1fr}.workshop-notes textarea{min-height:360px}}
+    .step-pill.current.stage-santas-helper,.status-dropdown.status-santas-helper{background:#dcefe9;color:#145b48;border-color:#84b8a7}
+    .gift-card.gift-stage-santas-helper{border-left-color:#25836c}
+    .pdf-helper-heading{font-size:15px;margin:18px 0 6px;color:#222;break-after:avoid}
+    .pdf-helper-table th:first-child{width:30%}
+    #kpi-filter-message{color:#fff8e8;font-size:.85rem;font-weight:700;margin:0 0 9px}
+
   </style>
 </head>
 <body>
@@ -1004,7 +1014,7 @@
         </div>
 
         <form id="gift-form" class="form-stack">
-          <div class="field">
+          <div class="field" id="person-field">
             <label for="gift-giver">Person *</label>
             <select id="gift-giver" required>
               <option value="" disabled selected>Select a person</option>
@@ -1028,6 +1038,14 @@
               <option value="Mom">Mom</option>
               <option value="Grammy">Grammy</option>
             </select>
+          </div>
+          <div class="field" id="helper-to-field" hidden>
+            <label for="helper-to">Who is it for? *</label>
+            <input type="text" id="helper-to" placeholder="Recipient name" />
+          </div>
+          <div class="field" id="helper-from-field" hidden>
+            <label for="helper-from">Who is it from? *</label>
+            <input type="text" id="helper-from" placeholder="Sender name" />
           </div>
           <div class="field">
             <label for="gift-name">Gift Name *</label>
@@ -1062,6 +1080,7 @@
             <label for="gift-status">Stage</label>
             <select id="gift-status">
               <option value="ideas">Ideas</option>
+              <option value="santas-helper">Santa’s Helper</option>
               <option value="not-purchased">Not Purchased Yet</option>
               <option value="purchased" selected>Purchased</option>
 
@@ -1099,8 +1118,8 @@
           </select>
           <select id="filter-stage" aria-label="Filter by status">
             <option value="all" selected>All Stages</option>
-            <option value="all-purchased">All Purchased Gifts</option>
             <option value="ideas">Ideas</option>
+              <option value="santas-helper">Santa’s Helper</option>
               <option value="not-purchased">Not Purchased Yet</option>
             <option value="purchased">Purchased</option>
 
@@ -1121,20 +1140,26 @@
           <input type="text" id="search-input" placeholder="Search gifts, people, locations..." />
         </div>
 
+        <p id="kpi-filter-message" role="status" hidden>Showing all purchased, delivered and wrapped gifts.</p>
         <div id="gift-feed" class="gift-feed"></div>
       </section>
     </main>
     </section>
     <section class="panel workshop-notes" id="notes-view" hidden>
-      <h2 class="panel-title">📝 Egg’s Christmas Notes</h2>
-      <label for="workshop-notes">Ideas, reminders, shopping lists or anything else</label>
-      <textarea id="workshop-notes" placeholder="Write anything here..."></textarea>
-      <p id="notes-saved" role="status">Notes save automatically on this device.</p>
+      <div class="notes-columns">
+        <div><h2 class="panel-title"><label for="workshop-notes">Notes</label></h2>
+          <textarea id="workshop-notes" placeholder="Write notes here..."></textarea></div>
+        <div><h2 class="panel-title"><label for="workshop-tasks">Tasks</label></h2>
+          <textarea id="workshop-tasks" placeholder="Write tasks here..."></textarea></div>
+      </div>
+      <p id="notes-saved" role="status" aria-live="polite"></p>
     </section>
     <section id="pdf-view" hidden aria-label="Condensed gift list">
       <div class="pdf-tools"><h2>Christmas Gift List</h2><button type="button" id="pdf-print">Print / Save as PDF</button></div>
       <p class="pdf-count" id="pdf-count" aria-live="polite">Total Gifts: 0</p>
       <table class="pdf-table"><thead><tr><th scope="col">Person</th><th scope="col">Gift Name</th></tr></thead><tbody id="pdf-gift-rows"></tbody></table>
+      <h3 class="pdf-helper-heading">Santa’s Helper Gifts</h3>
+      <table class="pdf-table pdf-helper-table"><thead><tr><th scope="col">Gift Name</th><th scope="col">From</th><th scope="col">For</th></tr></thead><tbody id="pdf-helper-rows"></tbody></table>
     </section>
     <section id="love-view" hidden aria-label="Christmas surprise">
       <div class="love-stars" aria-hidden="true">✦ ❄ ✦</div>
@@ -1173,6 +1198,7 @@
     // 3: delivered (requires shipped & purchased)
     // 4: wrapped (requires delivered, shipped & purchased)
     const STAGES = [
+      { key: "santas-helper", label: "Santa’s Helper", icon: "i-gift", order: -2 },
       { key: "ideas", label: "Ideas", icon: "i-sparkles", order: -1 },
       { key: "not-purchased", label: "Not Purchased Yet", icon: "i-clock", order: 0 },
       { key: "purchased", label: "Purchased", icon: "i-bag", order: 1 },
@@ -1193,12 +1219,23 @@
     const otherEl = document.getElementById("gift-other");
     const fromEl = document.getElementById("gift-from");
     const storeEl = document.getElementById("gift-store");
+    const helperToEl = document.getElementById("helper-to");
+    const helperFromEl = document.getElementById("helper-from");
     function syncConditionalFields() {
-      const showOther = giverEl.value === "Other";
+      const helper = statusEl.value === "santas-helper";
+      document.getElementById("person-field").hidden = helper;
+      giverEl.disabled = helper;
+      giverEl.required = !helper;
+      for (const [id, el] of [["helper-to-field",helperToEl],["helper-from-field",helperFromEl]]) {
+        document.getElementById(id).hidden = !helper;
+        el.disabled = !helper;
+        el.required = helper;
+      }
+      const showOther = !helper && giverEl.value === "Other";
       document.getElementById("other-field").hidden = !showOther;
       otherEl.disabled = !showOther;
       otherEl.required = showOther;
-      const showFrom = ["Meg", "Dar"].includes(giverEl.value);
+      const showFrom = !helper && ["Meg", "Dar"].includes(giverEl.value);
       const showStore = document.querySelector('input[name="source"]:checked')?.value === "store";
       document.getElementById("from-field").hidden = !showFrom;
       document.getElementById("store-field").hidden = !showStore;
@@ -1206,9 +1243,17 @@
       storeEl.disabled = !showStore;
     }
     giverEl.addEventListener("change", syncConditionalFields);
+    statusEl.addEventListener("change", syncConditionalFields);
     document.querySelectorAll('input[name="source"]').forEach(el => el.addEventListener("change", syncConditionalFields));
     syncConditionalFields();
     const NOTES_KEY = STORAGE_KEY + "_notes";
+    const TASKS_KEY = STORAGE_KEY + "_tasks";
+    const workshopTasks = document.getElementById("workshop-tasks");
+    workshopTasks.value = localStorage.getItem(TASKS_KEY) || "";
+    workshopTasks.addEventListener("input", () => {
+      localStorage.setItem(TASKS_KEY, workshopTasks.value);
+      document.getElementById("notes-saved").textContent = "✓ Saved automatically.";
+    });
     const workshopNotes = document.getElementById("workshop-notes");
     workshopNotes.value = localStorage.getItem(NOTES_KEY) || "";
     workshopNotes.addEventListener("input", () => {
@@ -1230,7 +1275,7 @@
       const rank = g => { const i = peopleOrder.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? peopleOrder.length : i; };
       const name = g => g.giver === "Other" && g.otherName ? g.otherName : g.giver;
       // Export every gift, including Ideas, independently of the active filters.
-      const rows = [...gifts].sort((a,b) => rank(a)-rank(b) || recipientKey(a).localeCompare(recipientKey(b)) || getStageInfo(a.status).order-getStageInfo(b.status).order || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1));
+      const rows = gifts.filter(g => g.status !== "santas-helper").sort((a,b) => rank(a)-rank(b) || recipientKey(a).localeCompare(recipientKey(b)) || getStageInfo(a.status).order-getStageInfo(b.status).order || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1));
       document.getElementById("pdf-count").textContent = `Total Gifts: ${rows.length}`;
       const tbody = document.getElementById("pdf-gift-rows");
       tbody.replaceChildren();
@@ -1244,6 +1289,15 @@
         previous = key;
       }
       if (!rows.length) { const cell = tbody.insertRow().insertCell(); cell.colSpan = 2; cell.textContent = "No gifts added yet."; }
+      const helperRows = document.getElementById("pdf-helper-rows");
+      helperRows.replaceChildren();
+      for (const gift of gifts.filter(g => g.status === "santas-helper").sort((a,b) => String(a.helperTo || a.otherName || a.giver || "").localeCompare(String(b.helperTo || b.otherName || b.giver || "")))) {
+        const row = helperRows.insertRow();
+        row.insertCell().textContent = gift.name || "";
+        row.insertCell().textContent = gift.helperFrom || gift.from || "";
+        row.insertCell().textContent = gift.helperTo || name(gift) || "";
+      }
+      if (!helperRows.rows.length) { const cell = helperRows.insertRow().insertCell(); cell.colSpan = 3; cell.textContent = "No Santa’s Helper gifts."; }
     }
     document.getElementById("gifts-tab").addEventListener("click", () => showNotes(false));
     document.getElementById("notes-tab").addEventListener("click", () => showNotes(true));
@@ -1256,6 +1310,7 @@
     const filterStageEl = document.getElementById("filter-stage");
     const filterDestinationEl = document.getElementById("filter-destination");
     const feedEl = document.getElementById("gift-feed");
+    let purchasedKpiActive = false;
 
     function getStageInfo(status) {
       const key = String(status || "").trim().toLowerCase();
@@ -1365,7 +1420,7 @@
     }
 
     function updateRecipientChart() {
-      const chartStages = STAGES.filter(stage => stage.key !== "ideas");
+      const chartStages = STAGES.filter(stage => !["ideas", "santas-helper"].includes(stage.key));
       const recipients = ["Mom", "Grammy", "Matthew"];
       const rows = recipients.map(person => ({person, counts: chartStages.map(stage => gifts.filter(g => String(g.giver || "").trim().toLowerCase() === person.toLowerCase() && normalizeStatus(g.status) === stage.key).length)}));
       const max = Math.max(1, ...rows.map(row => row.counts.reduce((a,b) => a+b,0)));
@@ -1382,13 +1437,14 @@
       updateKPIs();
       updateRecipientChart();
       document.querySelectorAll('.kpi-card[data-stage]').forEach(card => {
-        card.setAttribute('aria-pressed', String(card.dataset.stage === filterStageEl.value));
+        card.setAttribute('aria-pressed', String(card.dataset.stage === 'all-purchased' ? purchasedKpiActive : !purchasedKpiActive && card.dataset.stage === filterStageEl.value));
       });
 
       const q = searchEl.value.trim().toLowerCase();
       const personFilter = filterPersonEl.value;
       const srcFilter = filterSourceEl.value;
-      const stageFilter = filterStageEl.value;
+      const stageFilter = purchasedKpiActive ? "all-purchased" : filterStageEl.value;
+      document.getElementById("kpi-filter-message").hidden = !purchasedKpiActive;
       const destinationFilter = filterDestinationEl.value;
       const requiredOrder = stageFilter !== "all" && stageFilter !== "not-purchased"
         ? getStageInfo(stageFilter).order
@@ -1408,7 +1464,7 @@
         const matchesPerson = personFilter === "all" || g.giver.trim() === personFilter;
         const matchesSource = srcFilter === "all" || g.source === srcFilter;
 
-        let matchesStage = stageFilter !== "all" || g.status !== "ideas";
+        let matchesStage = stageFilter !== "all" || !["ideas", "santas-helper"].includes(g.status);
         if (stageFilter === "all-purchased") {
           matchesStage = currentOrder > 0;
         } else if (stageFilter === "not-purchased") {
@@ -1448,9 +1504,9 @@
           ? `<span class="source-tag online"><svg class="icon"><use href="#i-globe"/></svg>Online</span>`
           : `<span class="source-tag store"><svg class="icon"><use href="#i-store"/></svg>In Store</span>`;
 
-        const milestonePills = STAGES.map((step, idx) => {
+        const milestonePills = STAGES.filter(step => currentStage.key === "santas-helper" ? step.key === "santas-helper" : step.key !== "santas-helper").map((step, idx) => {
           const isCurrent = currentStage.order === step.order;
-          const isDone = currentStage.order > step.order;
+          const isDone = currentStage.key !== "santas-helper" && currentStage.order > step.order;
           const stateClass = isCurrent ? `current stage-${step.key}` : isDone ? "done" : "";
           const connector = idx > 0 ? `<span class="step-connector">→</span>` : "";
           return `
@@ -1471,7 +1527,7 @@
             <div class="gift-header">
               <div>
                 <div class="gift-title-row">
-                  <h3 class="gift-name">${esc(g.giver === "Other" && g.otherName ? g.otherName : g.giver)}</h3>
+                  <h3 class="gift-name">${esc(g.status === "santas-helper" ? (g.helperTo || g.otherName || g.giver) : g.giver === "Other" && g.otherName ? g.otherName : g.giver)}</h3>
                   ${sourceBadge}
 
                 </div>
@@ -1543,30 +1599,39 @@
       if (!button) return;
       const g = gifts.find(item => String(item.id) === button.dataset.editId);
       if (!g) return;
+      openGiftEditor(g);
+    });
+    function openGiftEditor(g, stageOverride) {
       editingId = String(g.id);
       giverEl.value = g.giver;
+      helperToEl.value = g.helperTo || (g.giver === "Other" ? g.otherName : g.giver) || "";
+      helperFromEl.value = g.helperFrom || g.from || "";
       otherEl.value = g.otherName || "";
       nameEl.value = g.name;
       document.querySelectorAll('input[name="source"]').forEach(el => el.checked = el.value === (g.source === "store" ? "store" : "online"));
       fromEl.value = g.from || "";
       storeEl.value = g.storeName || "";
-      statusEl.value = normalizeStatus(g.status);
+      statusEl.value = stageOverride || normalizeStatus(g.status);
       destinationEl.value = g.destination || "Our House";
       notesEl.value = g.notes || "";
       syncConditionalFields();
       setEditMode(true);
       form.scrollIntoView({block:"nearest", behavior:"auto"});
       nameEl.focus({preventScroll:true});
-    });
+    }
     form.addEventListener("submit", e => {
       e.preventDefault();
       const chosenSource = document.querySelector('input[name="source"]:checked')?.value || "online";
+      const helper = statusEl.value === "santas-helper";
+      if (helper && (!helperToEl.value.trim() || !helperFromEl.value.trim())) { alert("Enter who the gift is for and from."); return; }
       const details = {
         name: nameEl.value.trim(),
-        giver: giverEl.value.trim(),
-        otherName: giverEl.value === "Other" ? otherEl.value.trim() : "",
+        giver: helper ? "Other" : giverEl.value.trim(),
+        otherName: helper ? helperToEl.value.trim() : giverEl.value === "Other" ? otherEl.value.trim() : "",
+        helperTo: helper ? helperToEl.value.trim() : "",
+        helperFrom: helper ? helperFromEl.value.trim() : "",
         source: chosenSource,
-        from: ["Meg", "Dar"].includes(giverEl.value) ? fromEl.value.trim() : "",
+        from: helper ? helperFromEl.value.trim() : ["Meg", "Dar"].includes(giverEl.value) ? fromEl.value.trim() : "",
         storeName: chosenSource === "store" ? storeEl.value.trim() : "",
         status: normalizeStatus(statusEl.value),
         destination: destinationEl.value.trim(),
@@ -1589,6 +1654,11 @@
     window.changeStatus = function(id, newStatus) {
       const validStatus = normalizeStatus(newStatus);
       const previous = gifts.find(g => g.id === id);
+      if (previous && validStatus !== previous.status && (validStatus === "santas-helper" || previous.status === "santas-helper")) {
+        render();
+        openGiftEditor(previous, validStatus);
+        return;
+      }
       if (previous && previous.status === "wrapped" && validStatus !== "wrapped") compactAfterRemoval(previous);
       gifts = gifts.map(g => (g.id === id ? { ...g, status: validStatus } : g));
       save();
@@ -1614,12 +1684,15 @@
     searchEl.addEventListener("input", render);
     filterPersonEl.addEventListener("change", render);
     filterSourceEl.addEventListener("change", render);
-    filterStageEl.addEventListener("change", render);
+    filterStageEl.addEventListener("change", () => { purchasedKpiActive = false; render(); });
     document.querySelectorAll('.kpi-card[data-stage]').forEach(card => {
       const toggleStage = () => {
-        filterStageEl.value = filterStageEl.value === card.dataset.stage ? 'all' : card.dataset.stage;
+        const stage = card.dataset.stage;
+        const clearing = stage === 'all-purchased' ? purchasedKpiActive : !purchasedKpiActive && filterStageEl.value === stage;
+        purchasedKpiActive = !clearing && stage === 'all-purchased';
+        filterStageEl.value = clearing || purchasedKpiActive ? 'all' : stage;
         render();
-        document.querySelector('.filter-bar').scrollIntoView({block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+        if (!clearing) document.querySelector('.filter-bar').scrollIntoView({block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
       };
       card.addEventListener('click', toggleStage);
       card.addEventListener('keydown', event => {
@@ -1632,7 +1705,7 @@
     filterDestinationEl.addEventListener("change", render);
 
     document.getElementById("export-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ gifts, notes: workshopNotes.value }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ gifts, notes: workshopNotes.value, tasks: workshopTasks.value }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1662,6 +1735,10 @@
             if (!Array.isArray(data) && typeof data.notes === "string") {
               workshopNotes.value = data.notes;
               localStorage.setItem(NOTES_KEY, data.notes);
+            }
+            if (!Array.isArray(data) && typeof data.tasks === "string") {
+              workshopTasks.value = data.tasks;
+              localStorage.setItem(TASKS_KEY, data.tasks);
             }
             save();
           } else {
