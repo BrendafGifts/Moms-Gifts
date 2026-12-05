@@ -823,10 +823,12 @@
 .kpi-card:nth-child(1) .kpi-pill-icon{color:#795500!important;background:#fff3bc!important}
 .kpi-card:nth-child(2) .kpi-pill-icon{color:#a81930!important;background:#fce5e8!important}
     .filter-bar { scroll-margin-top: 16px; }
-    .notes-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .notes-columns{display:grid;grid-template-columns:1fr;gap:18px}
+    .notes-subtitle{font-family:Georgia,serif;font-size:1.12rem;color:#8b1429;font-weight:700;margin:0 0 10px}
+    .notes-subtitle label{font:inherit;color:inherit}
     .notes-columns>div{min-width:0}
     .workshop-notes textarea{margin:0 0 12px}
-    @media(max-width:700px){.notes-columns{grid-template-columns:1fr}.workshop-notes textarea{min-height:360px}}
+    
     .step-pill.current.stage-santas-helper,.status-dropdown.status-santas-helper{background:#dcefe9;color:#145b48;border-color:#84b8a7}
     .gift-card.gift-stage-santas-helper{border-left-color:#25836c}
     .pdf-helper-heading{font-size:15px;margin:18px 0 6px;color:#222;break-after:avoid}
@@ -1146,10 +1148,11 @@
     </main>
     </section>
     <section class="panel workshop-notes" id="notes-view" hidden>
+      <h2 class="panel-title">📝 Egg’s Christmas Notes</h2>
       <div class="notes-columns">
-        <div><h2 class="panel-title"><label for="workshop-notes">Notes</label></h2>
+        <div><h3 class="notes-subtitle"><label for="workshop-notes">Notes</label></h3>
           <textarea id="workshop-notes" placeholder="Write notes here..."></textarea></div>
-        <div><h2 class="panel-title"><label for="workshop-tasks">Tasks</label></h2>
+        <div><h3 class="notes-subtitle"><label for="workshop-tasks">Task</label></h3>
           <textarea id="workshop-tasks" placeholder="Write tasks here..."></textarea></div>
       </div>
       <p id="notes-saved" role="status" aria-live="polite"></p>
