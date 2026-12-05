@@ -845,6 +845,9 @@
     #love-view .love-heart{animation:none;line-height:0}
     .duck-art{width:min(100%,540px);height:auto;border-radius:18px;border:4px solid #fff8e8;box-shadow:0 8px 28px #62451f33}
     #from-field{display:none!important}
+    
+    .recipient-segment { font-weight:800; font-variant-numeric:tabular-nums; }
+    .recipient-segment.chart-wrapped { color:#fff; }
     </style>
 </head>
 <body>
@@ -1416,7 +1419,7 @@
       document.getElementById("recipient-bars").innerHTML = rows.map(row => {
         const total = row.counts.reduce((a,b) => a+b,0);
         const description = chartStages.map((stage,i) => `${stage.label}: ${row.counts[i]}`).join(", ");
-        return `<div class="recipient-row"><span>${row.person}</span><div class="recipient-track" role="img" aria-label="${row.person}: ${description}">${row.counts.map((n,i) => n ? `<div class="recipient-segment chart-${chartStages[i].key}" style="width:${n/max*100}%" title="${chartStages[i].label}: ${n}"></div>` : "").join("")}</div><span class="recipient-total">${total}</span></div>`;
+        return `<div class="recipient-row"><span>${row.person}</span><div class="recipient-track" role="img" aria-label="${row.person}: ${description}">${row.counts.map((n,i) => n ? `<div class="recipient-segment chart-${chartStages[i].key}" style="width:${n/max*100}%" title="${chartStages[i].label}: ${n}">${n}</div>` : "").join("")}</div><span class="recipient-total">${total}</span></div>`;
       }).join("");
     }
 
