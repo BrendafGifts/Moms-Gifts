@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> Christmas Gift Tracker </title>
+  <title>Sandra’s Workshop</title>
   <style>
     :root {
       --bg: #f5efe6;
@@ -824,14 +824,13 @@
 .kpi-card:nth-child(2) .kpi-pill-icon{color:#a81930!important;background:#fce5e8!important}
     .filter-bar { scroll-margin-top: 16px; }
     .notes-columns{display:grid;grid-template-columns:1fr;gap:18px}
-    .notes-subtitle{font-family:Georgia,serif;font-size:1.12rem;color:#8b1429;font-weight:700;margin:0 0 10px}
+    .notes-subtitle{font-family:Georgia,serif;font-size:clamp(.95rem,5cqi,1.45rem);color:#8b1429;font-weight:700;margin:0 0 10px}
     .notes-subtitle label{font:inherit;color:inherit}
     .notes-columns>div{min-width:0}
+    #notes-view{container-type:inline-size}
     #notes-view .notes-main-title::before{content:none}
-    #notes-view .notes-main-title{display:flex;align-items:center;gap:8px;font-family:Georgia,serif;font-size:1.35rem;color:#8b1429}
-    #notes-view .notes-main-title{flex-wrap:nowrap;white-space:nowrap;gap:6px;font-size:clamp(.95rem,5vw,1.35rem)}
+    #notes-view .notes-main-title{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;gap:.25em;font-family:Georgia,serif;font-size:clamp(1.05rem,7.1cqi,2rem);color:#8b1429}
     #notes-view .notes-main-title>span{white-space:nowrap;flex-shrink:0}
-    @media(max-width:380px){#notes-view .notes-main-title{font-size:clamp(.78rem,4.2vw,1rem);gap:4px}}
     #notes-view .notes-columns{display:block;width:100%}
     #notes-view .notes-columns>div+div{margin-top:18px}
     #notes-view #workshop-notes,#notes-view #workshop-tasks{display:block;width:100%;min-height:clamp(520px,70vh,900px);height:clamp(520px,70vh,900px);resize:vertical;margin:10px 0;padding:16px;box-sizing:border-box}
@@ -842,7 +841,11 @@
     .pdf-helper-table th:first-child{width:30%}
     #kpi-filter-message{color:#fff8e8;font-size:.85rem;font-weight:700;margin:0 0 9px}
 
-  </style>
+  
+    #love-view .love-heart{animation:none;line-height:0}
+    .duck-art{width:min(100%,540px);height:auto;border-radius:18px;border:4px solid #fff8e8;box-shadow:0 8px 28px #62451f33}
+    #from-field{display:none!important}
+    </style>
 </head>
 <body>
   <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
@@ -935,10 +938,10 @@
         <div>
           <div class="brand-kicker">
             <svg class="icon" style="width:12px;height:12px"><use href="#i-snowflake"/></svg>
-            <span>My Egg’s Gift Workshop</span>
+            <span>Sandra’s Workshop</span>
           </div>
           <h1>Christmas Gift Tracker</h1>
-          <p>Dashboard to help my Egg stay organized 🎁</p>
+          <p>Help keep my bestie organized 🎁</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -957,8 +960,8 @@
     <nav class="workshop-tabs" aria-label="Workshop views">
       <button type="button" id="gifts-tab" aria-pressed="true">🎁 Gift Tracker</button>
       <button type="button" id="notes-tab" aria-pressed="false">📝 Notes</button>
-      <button type="button" id="pdf-tab" aria-pressed="false">📄 Export PDF</button>
-      <button type="button" id="love-tab" aria-pressed="false" aria-label="Christmas heart"><span class="christmas-heart" aria-hidden="true">♥</span></button>
+      
+      <button type="button" id="love-tab" aria-pressed="false" aria-label="Merry Duckmas" title="Merry Duckmas"><span class="christmas-heart" aria-hidden="true">❤</span></button>
     </nav>
     <section id="tracker-view">
     <section class="holiday-progress" aria-label="Christmas gift wrapping progress"><div class="holiday-progress-head"><span>🎁 Ready for Christmas</span><span id="holiday-progress-label">0 of 0 wrapped · 0%</span></div><div class="holiday-meter" role="progressbar" aria-label="Gifts wrapped" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="holiday-progress-fill"></span></div></section>
@@ -1025,15 +1028,7 @@
         <form id="gift-form" class="form-stack">
           <div class="field" id="person-field">
             <label for="gift-giver">Person *</label>
-            <select id="gift-giver" required>
-              <option value="" disabled selected>Select a person</option>
-              <option value="Mom">Mom</option>
-              <option value="Grammy">Grammy</option>
-              <option value="Matthew">Matthew</option>
-              <option value="Other">Other</option>
-              <option value="Meg">Meg</option>
-              <option value="Dar">Dar</option>
-            </select>
+            <select id="gift-giver" required><option value="" disabled selected>Select a person</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Matthew">Matthew</option><option value="Mom">Mom</option><option value="Other">Other</option></select>
           </div>
 
           <div class="field" id="other-field" hidden>
@@ -1045,16 +1040,16 @@
             <select id="gift-from">
               <option value="">Select sender</option>
               <option value="Mom">Mom</option>
-              <option value="Grammy">Grammy</option>
+              
             </select>
           </div>
-          <div class="field" id="helper-to-field" hidden>
+          <div class="field" id="helper-to-field" hidden style="display:none!important">
             <label for="helper-to">Who is it for? *</label>
-            <select id="helper-to"><option value="">Select recipient</option><option value="Mom">Mom</option><option value="Grammy">Grammy</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
+            <select id="helper-to"><option value="">Select recipient</option><option value="Mom">Mom</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
           </div>
-          <div class="field" id="helper-from-field" hidden>
+          <div class="field" id="helper-from-field" hidden style="display:none!important">
             <label for="helper-from">Who is it from? *</label>
-            <select id="helper-from"><option value="">Select sender</option><option value="Mom">Mom</option><option value="Grammy">Grammy</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
+            <select id="helper-from"><option value="">Select sender</option><option value="Mom">Mom</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
           </div>
           <div class="field">
             <label for="gift-name">Gift Name *</label>
@@ -1081,15 +1076,14 @@
             </div>
           </div>
 
-          <div class="field" id="store-field" hidden>
-            <label for="gift-store">Store Name</label>
-            <input type="text" id="gift-store" placeholder="e.g., Coach" />
+          <div class="field" id="store-field">
+            <label for="gift-store">Store / Website Name</label>
+            <input type="text" id="gift-store" placeholder="e.g., Amazon or Coach" />
           </div>
           <div class="field">
             <label for="gift-status">Stage</label>
             <select id="gift-status">
               <option value="ideas">Ideas</option>
-              <option value="santas-helper">Santa’s Helper</option>
               <option value="not-purchased">Not Purchased Yet</option>
               <option value="purchased" selected>Purchased</option>
 
@@ -1098,14 +1092,7 @@
             </select>
           </div>
 
-          <div class="field">
-            <label for="gift-destination">Location</label>
-            <select id="gift-destination">
-              <option value="Our House" selected>Our House</option>
-              <option value="Online">Online</option>
-              <option value="Mom's House">Mom's House</option>
-            </select>
-          </div>
+          
 
           <div class="field">
             <label for="gift-notes">Notes</label>
@@ -1128,25 +1115,19 @@
           <select id="filter-stage" aria-label="Filter by status">
             <option value="all" selected>All Stages</option>
             <option value="ideas">Ideas</option>
-              <option value="santas-helper">Santa’s Helper</option>
               <option value="not-purchased">Not Purchased Yet</option>
             <option value="purchased">Purchased</option>
 
             <option value="delivered">Delivered</option>
             <option value="wrapped">Wrapped</option>
           </select>
-          <select id="filter-destination" aria-label="Filter by location">
-            <option value="all">All Locations</option>
-            <option value="Online">Online</option>
-            <option value="Our House">Our House</option>
-            <option value="Mom's House">Mom's House</option>
-          </select>
+          
           <select id="filter-source" aria-label="Filter by source">
             <option value="all">All Sources</option>
             <option value="online">Online Only</option>
             <option value="store">In Store Only</option>
           </select>
-          <input type="text" id="search-input" placeholder="Search gifts, people, locations..." />
+          <input type="text" id="search-input" placeholder="Search gifts, people, stores..." />
         </div>
 
         <p id="kpi-filter-message" role="status" hidden>Showing all purchased, delivered and wrapped gifts.</p>
@@ -1155,10 +1136,9 @@
     </main>
     </section>
     <section class="panel workshop-notes" id="notes-view" hidden>
-      <h2 class="panel-title notes-main-title"><span aria-hidden="true">🎄 📝</span><span>Egg’s Christmas Notes</span></h2>
+      <h2 class="panel-title notes-main-title"><span aria-hidden="true">🎄 📝</span><span>Christmas Notes</span></h2>
       <div class="notes-columns">
-        <div><h3 class="notes-subtitle"><label for="workshop-tasks">Task</label></h3>
-          <textarea id="workshop-tasks" placeholder="Write tasks here..."></textarea></div>
+        
         <div><h3 class="notes-subtitle"><label for="workshop-notes">Notes</label></h3>
           <textarea id="workshop-notes" placeholder="Write notes here..."></textarea></div>
       </div>
@@ -1173,11 +1153,11 @@
     </section>
     <section id="love-view" hidden aria-label="Christmas surprise">
       <div class="love-stars" aria-hidden="true">✦ ❄ ✦</div>
-      <div class="christmas-heart love-heart" aria-hidden="true">♥</div>
-      <h2>I love you!</h2>
+      <div class="love-heart" aria-hidden="true"><img class="duck-art" src="https://www.publicdomainpictures.net/pictures/720000/velka/image-1756714804gWd.jpg" alt="" onerror="this.hidden=true;this.nextElementSibling.style.display='inline-block'" /><svg viewBox="0 0 320 300" width="320" style="display:none;max-width:94%"><circle cx="74" cy="52" r="18" fill="#fff6d8" opacity=".9"/><circle cx="271" cy="60" r="14" fill="#fff6d8" opacity=".9"/><circle cx="249" cy="33" r="8" fill="#fff6d8" opacity=".9"/><ellipse cx="145" cy="164" rx="95" ry="54" fill="#ffd34e" stroke="#d99417" stroke-width="4"/><circle cx="202" cy="107" r="58" fill="#ffdb55" stroke="#d99417" stroke-width="4"/><ellipse cx="263" cy="131" rx="39" ry="18" fill="#ff8c26"/><circle cx="219" cy="98" r="6" fill="#252525"/><ellipse cx="118" cy="165" rx="42" ry="22" fill="#f5b82e"/><path d="M149 77 Q166 11 225 24 Q259 29 266 63 L244 58 Q209 38 177 80Z" fill="#c92238"/><rect x="146" y="64" width="106" height="20" rx="10" fill="#fffaf3"/><circle cx="265" cy="64" r="13" fill="#fffaf3"/><path d="M160 142 Q197 160 230 139 L226 162 Q191 181 157 163Z" fill="#19834b"/><path d="M182 166 L177 216 L196 220 L202 172" fill="#19834b"/><path d="M100 214 Q160 255 224 214" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".45"/><g transform="translate(57 204)"><rect x="0" y="0" width="206" height="56" rx="18" fill="#fffdf7" stroke="#d9b66b" stroke-width="3"/><text x="103" y="35" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#a81930">Merry Duckmas</text></g></svg></div>
+      <h2>Merry Duckmas!</h2>
       <div class="love-stars" aria-hidden="true">✦ 🎄 ✦</div>
     </section>
-    <footer class="holiday-footer">Hope this helps Egg! <span class="christmas-heart" role="img" aria-label="Christmas heart">♥</span></footer>
+    <footer class="holiday-footer">Merry Christmas 🎄</footer>
   </div>
 
   <script>
@@ -1199,7 +1179,7 @@
       snowToggle.setAttribute('aria-pressed', String(!off));
     });
 
-    const STORAGE_KEY = "christmas_gift_dashboard_v6";
+    const STORAGE_KEY = "sandra_christmas_gift_dashboard_v1";
 
     // Strict ordered sequence:
     // 0: not-purchased
@@ -1208,7 +1188,6 @@
     // 3: delivered (requires shipped & purchased)
     // 4: wrapped (requires delivered, shipped & purchased)
     const STAGES = [
-      { key: "santas-helper", label: "Santa’s Helper", icon: "i-gift", order: -2 },
       { key: "ideas", label: "Ideas", icon: "i-sparkles", order: -1 },
       { key: "not-purchased", label: "Not Purchased Yet", icon: "i-clock", order: 0 },
       { key: "purchased", label: "Purchased", icon: "i-bag", order: 1 },
@@ -1217,13 +1196,12 @@
       { key: "wrapped", label: "Wrapped", icon: "i-sparkles", order: 3 }
     ];
 
-    let gifts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(g => ({ ...g, giver: g.giver === "M" ? "Meg" : g.giver === "D" ? "Dar" : g.giver, status: normalizeStatus(g.status), destination: g.destination || "Our House" }));
+    let gifts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(g => ({ ...g, giver: g.giver === "M" ? "Meg" : g.giver === "D" ? "Dar" : g.giver, status: normalizeStatus(g.status), destination: "" }));
 
     const form = document.getElementById("gift-form");
     const nameEl = document.getElementById("gift-name");
     const giverEl = document.getElementById("gift-giver");
     const statusEl = document.getElementById("gift-status");
-    const destinationEl = document.getElementById("gift-destination");
     const notesEl = document.getElementById("gift-notes");
 
     const otherEl = document.getElementById("gift-other");
@@ -1232,7 +1210,7 @@
     const helperToEl = document.getElementById("helper-to");
     const helperFromEl = document.getElementById("helper-from");
     function syncConditionalFields() {
-      const helper = statusEl.value === "santas-helper";
+      const helper = false;
       document.getElementById("person-field").hidden = helper;
       giverEl.disabled = helper;
       giverEl.required = !helper;
@@ -1245,8 +1223,8 @@
       document.getElementById("other-field").hidden = !showOther;
       otherEl.disabled = !showOther;
       otherEl.required = showOther;
-      const showFrom = !helper && ["Meg", "Dar"].includes(giverEl.value);
-      const showStore = document.querySelector('input[name="source"]:checked')?.value === "store";
+      const showFrom = false;
+      const showStore = true;
       document.getElementById("from-field").hidden = !showFrom;
       document.getElementById("store-field").hidden = !showStore;
       fromEl.disabled = !showFrom;
@@ -1258,12 +1236,6 @@
     syncConditionalFields();
     const NOTES_KEY = STORAGE_KEY + "_notes";
     const TASKS_KEY = STORAGE_KEY + "_tasks";
-    const workshopTasks = document.getElementById("workshop-tasks");
-    workshopTasks.value = localStorage.getItem(TASKS_KEY) || "";
-    workshopTasks.addEventListener("input", () => {
-      localStorage.setItem(TASKS_KEY, workshopTasks.value);
-      document.getElementById("notes-saved").textContent = "✓ Saved automatically.";
-    });
     const workshopNotes = document.getElementById("workshop-notes");
     workshopNotes.value = localStorage.getItem(NOTES_KEY) || "";
     workshopNotes.addEventListener("input", () => {
@@ -1275,13 +1247,13 @@
       document.getElementById("notes-view").hidden = view !== "notes";
       document.getElementById("pdf-view").hidden = view !== "pdf";
       document.getElementById("love-view").hidden = view !== "love";
-      ["gifts", "notes", "pdf", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
+      ["gifts", "notes", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
       document.body.classList.toggle("pdf-mode", view === "pdf");
       if (view === "pdf") renderPDFList();
     }
     function showNotes(show) { showWorkshopView(show ? "notes" : "gifts"); }
     function renderPDFList() {
-      const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "dar"];
+      const peopleOrder = ["megan", "dar", "matthew", "mom", "other"];
       const rank = g => { const i = peopleOrder.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? peopleOrder.length : i; };
       const name = g => g.giver === "Other" && g.otherName ? g.otherName : g.giver;
       // Export every gift, including Ideas, independently of the active filters.
@@ -1311,14 +1283,12 @@
     }
     document.getElementById("gifts-tab").addEventListener("click", () => showNotes(false));
     document.getElementById("notes-tab").addEventListener("click", () => showNotes(true));
-    document.getElementById("pdf-tab").addEventListener("click", () => showWorkshopView("pdf"));
     document.getElementById("love-tab").addEventListener("click", () => showWorkshopView("love"));
     document.getElementById("pdf-print").addEventListener("click", () => { renderPDFList(); window.print(); });
     const searchEl = document.getElementById("search-input");
     const filterPersonEl = document.getElementById("filter-person");
     const filterSourceEl = document.getElementById("filter-source");
     const filterStageEl = document.getElementById("filter-stage");
-    const filterDestinationEl = document.getElementById("filter-destination");
     const feedEl = document.getElementById("gift-feed");
     let purchasedKpiActive = false;
 
@@ -1333,7 +1303,7 @@
 
     function syncPersonFilter() {
       const prev = filterPersonEl.value;
-      const people = ["Mom", "Grammy", "Matthew", "Meg", "Dar", "Other", ...new Set(gifts.map(g => g.giver.trim()).filter(g => g && !["Mom", "Grammy", "Matthew", "Meg", "Dar", "Other"].includes(g)))];
+      const people = ["Meg", "Dar", "Matthew", "Mom", "Other"];
 
       filterPersonEl.innerHTML =
         `<option value="all">All People</option>` +
@@ -1431,8 +1401,16 @@
 
     function updateRecipientChart() {
       const chartStages = STAGES.filter(stage => !["ideas", "santas-helper"].includes(stage.key));
-      const recipients = ["Mom", "Grammy", "Matthew"];
-      const rows = recipients.map(person => ({person, counts: chartStages.map(stage => gifts.filter(g => String(g.giver || "").trim().toLowerCase() === person.toLowerCase() && normalizeStatus(g.status) === stage.key).length)}));
+      const recipients = [
+        { label: "Meg", matches: ["meg", "megan"] },
+        { label: "Dar", matches: ["dar"] },
+        { label: "Matthew", matches: ["matthew"] },
+        { label: "Mom", matches: ["mom"] }
+      ];
+      const rows = recipients.map(person => ({
+        person: person.label,
+        counts: chartStages.map(stage => gifts.filter(g => person.matches.includes(String(g.giver || "").trim().toLowerCase()) && normalizeStatus(g.status) === stage.key).length)
+      }));
       const max = Math.max(1, ...rows.map(row => row.counts.reduce((a,b) => a+b,0)));
       document.getElementById("recipient-legend").innerHTML = chartStages.map(stage => `<span class="chart-${stage.key}"><i></i>${stage.label}</span>`).join("");
       document.getElementById("recipient-bars").innerHTML = rows.map(row => {
@@ -1455,7 +1433,6 @@
       const srcFilter = filterSourceEl.value;
       const stageFilter = purchasedKpiActive ? "all-purchased" : filterStageEl.value;
       document.getElementById("kpi-filter-message").hidden = !purchasedKpiActive;
-      const destinationFilter = filterDestinationEl.value;
       const requiredOrder = stageFilter !== "all" && stageFilter !== "not-purchased"
         ? getStageInfo(stageFilter).order
         : null;
@@ -1468,7 +1445,6 @@
           g.giver.toLowerCase().includes(q) ||
           String(g.otherName || "").toLowerCase().includes(q) ||
           (g.notes && g.notes.toLowerCase().includes(q)) ||
-          String(g.destination || "").toLowerCase().includes(q) ||
           String(g.from || "").toLowerCase().includes(q) ||
           String(g.storeName || "").toLowerCase().includes(q);
         const matchesPerson = personFilter === "all" || g.giver.trim() === personFilter;
@@ -1483,12 +1459,11 @@
           matchesStage = currentOrder === requiredOrder;
         }
 
-        return matchesText && matchesPerson && matchesSource && matchesStage &&
-          (destinationFilter === "all" || g.destination === destinationFilter);
+        return matchesText && matchesPerson && matchesSource && matchesStage;
       }).sort((a, b) => {
         const stageDiff = getStageInfo(a.status).order - getStageInfo(b.status).order;
         if (stageDiff !== 0) return stageDiff;
-        const peopleOrder = ["mom", "grammy", "matthew", "other", "meg", "dar"];
+        const peopleOrder = ["megan", "dar", "matthew", "mom", "other"];
         const rank = person => {
           const index = peopleOrder.indexOf(String(person || "").trim().toLowerCase());
           return index === -1 ? peopleOrder.length : index;
@@ -1544,9 +1519,8 @@
                 <div class="gift-meta">
                   <strong>${esc(g.name)}</strong>
                 </div>
-                ${(g.helperFrom || g.from) ? `<div class="shipping-destination gift-from">From: ${esc(g.helperFrom || g.from)}</div>` : ""}
+                
                 ${g.storeName ? `<div class="shipping-destination">Store: ${esc(g.storeName)}</div>` : ""}
-                ${g.destination ? `<div class="shipping-destination">📍 Location: ${esc(g.destination)}</div>` : ""}
                 ${g.notes ? `<div class="gift-notes">${esc(g.notes)}</div>` : ""}
               </div>
 
@@ -1628,7 +1602,6 @@
       fromEl.value = g.from || "";
       storeEl.value = g.storeName || "";
       statusEl.value = stageOverride || normalizeStatus(g.status);
-      destinationEl.value = g.destination || "Our House";
       notesEl.value = g.notes || "";
       syncConditionalFields();
       setEditMode(true);
@@ -1638,7 +1611,7 @@
     form.addEventListener("submit", e => {
       e.preventDefault();
       const chosenSource = document.querySelector('input[name="source"]:checked')?.value || "online";
-      const helper = statusEl.value === "santas-helper";
+      const helper = false;
       if (helper && (!helperToEl.value.trim() || !helperFromEl.value.trim())) { alert("Enter who the gift is for and from."); return; }
       const details = {
         name: nameEl.value.trim(),
@@ -1647,10 +1620,9 @@
         helperTo: helper ? helperToEl.value.trim() : "",
         helperFrom: helper ? helperFromEl.value.trim() : "",
         source: chosenSource,
-        from: helper ? helperFromEl.value.trim() : ["Meg", "Dar"].includes(giverEl.value) ? fromEl.value.trim() : "",
-        storeName: chosenSource === "store" ? storeEl.value.trim() : "",
+        from: "",
+        storeName: storeEl.value.trim(),
         status: normalizeStatus(statusEl.value),
-        destination: destinationEl.value.trim(),
         notes: notesEl.value.trim()
       };
       if (editingId !== null) {
@@ -1718,10 +1690,9 @@
         }
       });
     });
-    filterDestinationEl.addEventListener("change", render);
 
     document.getElementById("export-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ gifts, notes: workshopNotes.value, tasks: workshopTasks.value }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ gifts, notes: workshopNotes.value, tasks: localStorage.getItem(TASKS_KEY) || "" }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1753,7 +1724,6 @@
               localStorage.setItem(NOTES_KEY, data.notes);
             }
             if (!Array.isArray(data) && typeof data.tasks === "string") {
-              workshopTasks.value = data.tasks;
               localStorage.setItem(TASKS_KEY, data.tasks);
             }
             save();
