@@ -829,6 +829,10 @@
     .notes-columns>div{min-width:0}
     #notes-view .notes-main-title::before{content:none}
     #notes-view .notes-main-title{display:flex;align-items:center;gap:8px;font-family:Georgia,serif;font-size:1.35rem;color:#8b1429}
+    #notes-view .notes-main-title{flex-wrap:nowrap;white-space:nowrap;gap:6px;font-size:clamp(.95rem,5vw,1.35rem)}
+    #notes-view .notes-main-title>span{white-space:nowrap;flex-shrink:0}
+    @media(max-width:380px){#notes-view .notes-main-title{font-size:clamp(.78rem,4.2vw,1rem);gap:4px}}
+    .gift-card .gift-from{font-size:1.08rem;font-weight:800;color:var(--text)}
     #notes-view .notes-columns{display:block;width:100%}
     #notes-view .notes-columns>div+div{margin-top:18px}
     #notes-view #workshop-notes,#notes-view #workshop-tasks{display:block;width:100%;min-height:clamp(520px,70vh,900px);height:clamp(520px,70vh,900px);resize:vertical;margin:10px 0;padding:16px;box-sizing:border-box}
@@ -1047,11 +1051,11 @@
           </div>
           <div class="field" id="helper-to-field" hidden>
             <label for="helper-to">Who is it for? *</label>
-            <input type="text" id="helper-to" placeholder="Recipient name" />
+            <select id="helper-to"><option value="">Select recipient</option><option value="Mom">Mom</option><option value="Grammy">Grammy</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
           </div>
           <div class="field" id="helper-from-field" hidden>
             <label for="helper-from">Who is it from? *</label>
-            <input type="text" id="helper-from" placeholder="Sender name" />
+            <select id="helper-from"><option value="">Select sender</option><option value="Mom">Mom</option><option value="Grammy">Grammy</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
           </div>
           <div class="field">
             <label for="gift-name">Gift Name *</label>
@@ -1541,7 +1545,7 @@
                 <div class="gift-meta">
                   <strong>${esc(g.name)}</strong>
                 </div>
-                ${g.from ? `<div class="shipping-destination">From: ${esc(g.from)}</div>` : ""}
+                ${(g.helperFrom || g.from) ? `<div class="shipping-destination gift-from">From: ${esc(g.helperFrom || g.from)}</div>` : ""}
                 ${g.storeName ? `<div class="shipping-destination">Store: ${esc(g.storeName)}</div>` : ""}
                 ${g.destination ? `<div class="shipping-destination">📍 Location: ${esc(g.destination)}</div>` : ""}
                 ${g.notes ? `<div class="gift-notes">${esc(g.notes)}</div>` : ""}
@@ -1608,11 +1612,17 @@
       if (!g) return;
       openGiftEditor(g);
     });
+    function setHelperSelection(select, value) {
+      if (value && !Array.from(select.options).some(option => option.value === value)) {
+        select.add(new Option(value, value));
+      }
+      select.value = value;
+    }
     function openGiftEditor(g, stageOverride) {
       editingId = String(g.id);
       giverEl.value = g.giver;
-      helperToEl.value = g.helperTo || (g.giver === "Other" ? g.otherName : g.giver) || "";
-      helperFromEl.value = g.helperFrom || g.from || "";
+      setHelperSelection(helperToEl, g.helperTo || (g.giver === "Other" ? g.otherName : g.giver) || "");
+      setHelperSelection(helperFromEl, g.helperFrom || g.from || "");
       otherEl.value = g.otherName || "";
       nameEl.value = g.name;
       document.querySelectorAll('input[name="source"]').forEach(el => el.checked = el.value === (g.source === "store" ? "store" : "online"));
