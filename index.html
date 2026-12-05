@@ -832,7 +832,6 @@
     #notes-view .notes-main-title{flex-wrap:nowrap;white-space:nowrap;gap:6px;font-size:clamp(.95rem,5vw,1.35rem)}
     #notes-view .notes-main-title>span{white-space:nowrap;flex-shrink:0}
     @media(max-width:380px){#notes-view .notes-main-title{font-size:clamp(.78rem,4.2vw,1rem);gap:4px}}
-    .gift-card .gift-from{font-size:1.08rem;font-weight:800;color:var(--text)}
     #notes-view .notes-columns{display:block;width:100%}
     #notes-view .notes-columns>div+div{margin-top:18px}
     #notes-view #workshop-notes,#notes-view #workshop-tasks{display:block;width:100%;min-height:clamp(520px,70vh,900px);height:clamp(520px,70vh,900px);resize:vertical;margin:10px 0;padding:16px;box-sizing:border-box}
@@ -1158,10 +1157,10 @@
     <section class="panel workshop-notes" id="notes-view" hidden>
       <h2 class="panel-title notes-main-title"><span aria-hidden="true">🎄 📝</span><span>Egg’s Christmas Notes</span></h2>
       <div class="notes-columns">
-        <div><h3 class="notes-subtitle"><label for="workshop-notes">Notes</label></h3>
-          <textarea id="workshop-notes" placeholder="Write notes here..."></textarea></div>
         <div><h3 class="notes-subtitle"><label for="workshop-tasks">Task</label></h3>
           <textarea id="workshop-tasks" placeholder="Write tasks here..."></textarea></div>
+        <div><h3 class="notes-subtitle"><label for="workshop-notes">Notes</label></h3>
+          <textarea id="workshop-notes" placeholder="Write notes here..."></textarea></div>
       </div>
       <p id="notes-saved" role="status" aria-live="polite"></p>
     </section>
